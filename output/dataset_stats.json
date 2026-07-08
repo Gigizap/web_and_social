@@ -1,0 +1,14 @@
+{
+  "n_posts": 408,
+  "n_comments": 16188,
+  "n_unique_comment_authors": 10148,
+  "n_unique_post_authors": 297,
+  "first_day": "2026-06-28",
+  "last_day": "2026-07-08",
+  "peak_day": "2026-07-03",
+  "peak_day_comments": 10027,
+  "comment_words_mean": 18.03,
+  "comment_words_median": 11,
+  "comments_per_post_mean": 64.49,
+  "comments_per_post_median": 14
+}

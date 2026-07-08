@@ -1,0 +1,9 @@
+pandas
+networkx
+matplotlib
+scipy
+afinn
+vaderSentiment
+spacy
+requests
+lingua-language-detector

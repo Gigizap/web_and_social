@@ -1,0 +1,12 @@
+subreddit,day_offset,phase,english,mother_tongue,unknown,total
+portugal,-4,before,1,1,0,2
+portugal,-3,before,1,0,0,1
+portugal,0,match_day,1,5,0,6
+croatia,-5,before,0,1,0,1
+croatia,-3,before,1,1,0,2
+croatia,-2,before,1,0,0,1
+croatia,-1,before,1,1,0,2
+croatia,0,match_day,8,7,0,15
+croatia,1,after,1,4,0,5
+croatia,2,after,0,2,0,2
+croatia,3,after,1,0,0,1

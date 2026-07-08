@@ -1,0 +1,19 @@
+name: SOCIAL
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas
+  - networkx
+  - matplotlib
+  - scipy
+  - spacy
+  - spacy-model-en_core_web_sm
+  - vadersentiment
+  - pip:
+      - afinn
+      - lingua-language-detector
+
+  - pip
+  - pip:
+      - lingua-language-detector

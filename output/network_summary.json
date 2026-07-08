@@ -1,0 +1,18 @@
+{
+  "directed_nodes": 10276,
+  "directed_edges": 12602,
+  "undirected_nodes": 10276,
+  "undirected_edges": 12602,
+  "giant_component_nodes": 10250,
+  "giant_component_edges": 12586,
+  "density": 0.00023961409679469026,
+  "connected_components": 11,
+  "communities": 30,
+  "modularity": 0.7331812286919476,
+  "attribute_assortativity": {
+    "dominant_subreddit": 0.6766107806076386,
+    "dominant_flair": 0.6230710707234701
+  },
+  "degree_assortativity": -0.4059146129479877,
+  "betweenness_mode": "approximate_k_500"
+}

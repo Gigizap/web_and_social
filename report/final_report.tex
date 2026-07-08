@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\graphicspath{{figures/}}
+
+\title{Discussion Camps around the Portugal--Croatia \\ Disallowed-Goal Controversy: \\ A Reply-Network and Content Analysis of Reddit}
+\author{Web and Social Media Search and Analysis --- Course Project}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project studies how Reddit users discussed the disallowed-goal controversy in the 2026 World Cup Round-of-32 match Portugal--Croatia. Following the two required analysis families of the course, we model the discussion both as a \emph{reply network} (Social Network Analysis, lectures 03--08) and as \emph{text} (Social Content Analysis: sentiment, lectures 09--10, and entity recognition, lecture 11). Working on 16{,}188 comments under 408 relevant posts from four football subreddits, we find a strongly community-structured discussion (modularity $0.73$ over 30 Louvain communities), a marked subreddit homophily (attribute assortativity $+0.68$), an overall mildly positive but contested tone, and a clear content signal: teams and players are discussed warmly while VAR is the only top entity with a net-negative average sentiment and the referee the most contested.
+\end{abstract}
+
+\section{Objective and Research Question}
+
+The match produced a refereeing controversy (a goal disallowed after a video review), which is an ideal object of study because it splits an audience into opinions while remaining a single, well-dated event. The guiding question is the one stated in the project brief: \emph{do Reddit users form separate discussion camps around the controversy, and do those camps differ in sentiment and in the entities they talk about?}
+
+We answer it with the two analysis families taught in the course. Social Network Analysis (SNA) treats users as nodes and replies as edges to reveal who interacts with whom, hubs, bridges and communities. Social Content Analysis treats the comment text with lexicon-based sentiment (VADER, with AFINN as a cross-check) and entity extraction (regular expressions for domain terms plus spaCy Named Entity Recognition) to reveal how people talk and what they talk about. The two views are then joined.
+
+\section{Data Gathering}
+\label{sec:data}
+
+\paragraph{Source and access.} Reddit blocks unauthenticated JSON access, and the PullPush mirror is rate-capped, so all data was collected from the \emph{Arctic-Shift} Reddit archive API. This follows the Lab~1 web-scraping workflow and the lecture material on accessing the social web (lectures 01--02).
+
+\paragraph{Scope.} Four subreddits were scraped: three neutral hubs (\texttt{r/soccer}, \texttt{r/football}, \texttt{r/worldcup}) and one team-leaning community (\texttt{r/croatia}). The Portugal-side subreddit was dropped because inspection found only a handful of usable English comments, too few for a fair comparison; the analysis pipeline additionally excludes \texttt{portugal} and \texttt{PortugalCaralho} by default so stray files cannot re-enter the dataset. The collection window, 28~June to 8~July~2026, brackets the match (kick-off 3~July) to capture both pre-match build-up and post-match fallout.
+
+\paragraph{Relevance filtering.} At collection time the Arctic-Shift full-text search endpoint was unavailable, so posts were paged chronologically and filtered client-side with the same regular-expression technique taught in Lab~1: a post is kept if it mentions both team names within a short window \emph{or} a named element of the incident (Gvardiol, Pa\v{s}ali\'c, Matanovi\'c, ``connected ball'', ``semi-automated offside''). For every matching post the full comment tree was downloaded. A per-subreddit budget of 10{,}000 comments was enforced, and within each subreddit the highest-engagement posts (by comment count) were fetched first, so the budget buys the highest-signal threads (match threads, analysis posts) rather than the earliest chronological hits. Automated accounts (\texttt{AutoModerator}, deleted authors, moderator-distinguished posts) were discarded during collection.
+
+\paragraph{Language filtering for \texttt{r/croatia}.} VADER is an English lexicon, but \texttt{r/croatia} is mostly Croatian text. A two-language \texttt{lingua} detector (English vs.\ Croatian, native-confidence threshold $0.60$, minimum 12 characters) kept only the English comments: 142 of 597 were retained, 455 discarded (399 detected Croatian, 56 too short/uncertain). \texttt{r/croatia} is therefore treated cautiously as a small comparison point, not as a balanced counterpart to the large neutral subreddits.
+
+\paragraph{Why the Portugal side was dropped.} The same language check was decisive for the Portuguese community: of the on-topic comments collected from \texttt{r/portugal}, only 6 of 43 (14\%) were English, the rest Portuguese (\cref{fig:lang-share}). Because VADER cannot score Portuguese, six English comments cannot support a sentiment comparison, so the Portugal-leaning subreddits (\texttt{r/portugal}, \texttt{r/PortugalCaralho}) were discarded outright rather than language-filtered like \texttt{r/croatia}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{comments_language_by_sub.png}
+  \caption{Written-language mix of the on-topic comments in the two team-leaning subreddits (\texttt{lingua} audit). \textbf{Each bar is normalised to 100\%, so it shows percentages, not counts}; the absolute volume is given by $N$ above each bar and is very low for \texttt{r/portugal} ($N=43$). Thus although English looks like a visible slice of the \texttt{r/portugal} bar, in absolute terms it is only 6 comments (14\%)---too few to analyse, hence discarded---whereas \texttt{r/croatia}'s 23\% English share rests on 671 comments and is retained as a cautious comparison point.}
+  \label{fig:lang-share}
+\end{figure}
+
+\section{Data Preparation and Distribution}
+\label{sec:prep}
+
+The pipeline reads every collected file, removes deleted or empty comments and bot authors, links each comment to its parent post through the Reddit \texttt{link\_id}, and writes flat CSVs. After cleaning, the working corpus is \textbf{408 posts} and \textbf{16{,}188 comments} written by \textbf{10{,}148 distinct comment authors} (297 distinct post authors). Comments are short and informal (mean 18.0 words, median 11), which is exactly the register for which VADER was designed. The number of comments per post is highly skewed (mean 64.5, median 14): a few match threads dominate, as expected on a live-event subreddit.
+
+\Cref{fig:distribution} shows the corpus composition. The neutral hubs supply almost all of the volume: \texttt{r/soccer} contributes 55.3\% of comments and \texttt{r/worldcup} 39.1\%, while \texttt{r/football} (4.7\%) and the language-filtered \texttt{r/croatia} (0.9\%) are small. \Cref{fig:perday} makes the event-driven nature of the discussion explicit: activity is negligible before the match, then spikes to roughly 5{,}000 comments on 2~July and \textbf{10{,}027} on match day, 3~July, before decaying. This concentration justifies the tight collection window and confirms that the corpus captures the controversy rather than generic football chatter. \Cref{tab:dataset_by_subreddit} reports the per-subreddit counts.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{initial_comments_by_subreddit.png}
+    \caption{Comments per subreddit.}
+    \label{fig:pie-comments}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{initial_posts_by_subreddit.png}
+    \caption{Posts per subreddit.}
+    \label{fig:pie-posts}
+  \end{subfigure}
+  \caption{Distribution of the collected corpus across subreddits. The neutral hubs \texttt{r/soccer} and \texttt{r/worldcup} dominate both posts and comments; \texttt{r/croatia} is deliberately small after English-language filtering.}
+  \label{fig:distribution}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{initial_comments_per_day.png}
+  \caption{Relevant comments per day. Discussion is negligible before the fixture and peaks sharply on match day (3~July~2026), confirming that the sample is driven by the controversy itself.}
+  \label{fig:perday}
+\end{figure}
+
+\input{tables/dataset_by_subreddit.tex}
+
+\section{Social Network Analysis}
+\label{sec:sna}
+
+\subsection{Building the reply graph}
+
+Following the ``graph from social data'' construction of Lab~3 and the graph-theory lectures (03--06), each user is a node and each comment creates a directed edge from its author to the author it answers: the parent comment's author for a reply, or the post's author for a top-level comment. Self-loops (a user answering themselves, 12 edges) and edges whose target author could not be resolved (11 edges) are dropped. Structural metrics are computed on the \emph{undirected giant component}, the standard choice in Lab~3/Lab~4 so that distances and shortest-path measures are well defined.
+
+\subsection{Global structure}
+
+The giant component contains \textbf{10{,}250 users} and \textbf{12{,}586 reply edges} (\cref{tab:network_summary}). The graph is extremely sparse (density $2.4\times10^{-4}$), which is typical of large online interaction networks (lecture 05 on complex networks). \Cref{fig:degdist} plots the degree distribution on log--log axes: it is strongly heavy-tailed, i.e.\ a small number of very high-degree hubs coexist with a large mass of users who reply only once or twice. This heavy-tailed shape is the one discussed in the complex-networks lecture and motivates looking separately at hubs, bridges and communities rather than at average behaviour.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{network_degree_distribution.png}
+  \caption{Degree distribution of the reply network (log--log). The heavy tail indicates a few very active hubs and many one-reply users.}
+  \label{fig:degdist}
+\end{figure}
+
+\input{tables/network_summary.tex}
+
+\subsection{Centrality: hubs and bridges}
+
+Degree, closeness and betweenness centrality were computed as in the ``metrics of centrality'' lecture (06) and Lab~3; betweenness used the fast approximate estimator ($k=500$ pivots) because the giant component exceeds 2{,}500 nodes. \Cref{fig:bridges} and \cref{tab:top_users} report the top bridge users. The three highest-betweenness accounts (\texttt{matchpal-live} $0.41$, \texttt{977x} $0.40$, \texttt{jiraiya--an} $0.32$) are very high-degree hub accounts---the top one, \texttt{matchpal-live}, is a live match-thread account---that sit on the shortest paths between otherwise separate conversations: they are the ``brokers'' of the discussion in the sense of lecture 06. Their very high degree (above 1{,}800 reply partners each) combined with low personal activity counts (2--9 own comments/posts) shows they are answered by many users rather than being prolific themselves.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\linewidth]{network_top_bridge_users.png}
+  \caption{Users with the highest betweenness centrality. These accounts act as bridges connecting otherwise separate parts of the discussion.}
+  \label{fig:bridges}
+\end{figure}
+
+\input{tables/top_users.tex}
+
+\subsection{Community detection}
+
+Communities were extracted with the Louvain method (Lab~4, lectures 07--08), weighting edges by the number of replies. The partition yields \textbf{30 communities} with a high \textbf{modularity of $0.73$}: on the scale discussed in the community-detection lecture this indicates a genuinely clustered discussion, i.e.\ replies stay largely inside groups. \Cref{fig:network} draws the top-degree subgraph coloured by community, and \cref{fig:commsizes} shows that a few large communities carry most users alongside many small ones. This is direct evidence for the ``separate camps'' hypothesis at the structural level.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{network_louvain.png}
+  \caption{Reply network of the highest-degree users, coloured by Louvain community; node size grows with degree. Distinct coloured clusters correspond to different conversation groups.}
+  \label{fig:network}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{network_community_sizes.png}
+  \caption{Sizes of the largest Louvain communities. A handful of large communities dominate, alongside many thread-sized groups.}
+  \label{fig:commsizes}
+\end{figure}
+
+\subsection{Assortativity: who replies to whom}
+
+To characterise the mixing we computed both assortativity coefficients taught in the course: degree assortativity (Lab~3 exercise) and attribute assortativity (Newman mixing, Lab~4). The results, visualised in \cref{fig:assort}, are the most informative structural finding.
+
+Degree assortativity is negative ($-0.41$): the scatter of edge endpoints slopes downward, meaning the active hubs mostly reply with low-activity users rather than with each other. This is the ``hub-and-spoke'' pattern typical of Q\&A-like reply threads. In contrast, attribute assortativity by subreddit is strongly positive ($+0.68$), and by post flair also positive ($+0.62$): the mixing matrix in \cref{fig:mix-sub} has a bright diagonal, so users overwhelmingly reply to others from their own subreddit (e.g.\ 54\% of all reply links are internal to \texttt{r/soccer}). This subreddit homophily is a second, independent confirmation that discussion ``camps'' form: even inside a single controversy, the conversation fragments along community lines.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.42\linewidth}
+    \includegraphics[width=\linewidth]{network_degree_assortativity.png}
+    \caption{Degree assortativity ($r=-0.41$).}
+    \label{fig:assort-deg}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.54\linewidth}
+    \includegraphics[width=\linewidth]{network_mixing_subreddit.png}
+    \caption{Subreddit mixing matrix ($r=+0.68$).}
+    \label{fig:mix-sub}
+  \end{subfigure}
+  \caption{Mixing patterns. Left: hubs (high degree) tend to reply with low-degree users (disassortative). Right: the bright diagonal shows users reply mostly within their own subreddit (strong homophily).}
+  \label{fig:assort}
+\end{figure}
+
+\section{Social Content Analysis}
+\label{sec:content}
+
+\subsection{Sentiment: method and choice}
+
+Sentiment was scored with VADER (lecture 09--10, Lab~5), whose rule-based handling of capitalisation, punctuation and emphasis suits short, informal social-media text; the standard thresholds ($\text{compound}\ge0.05$ positive, $\le-0.05$ negative) label each comment. AFINN is included only as a lightweight cross-check, not as the main model. \Cref{tab:sentiment_method} reports the comparison over all 16{,}188 comments: the two methods correlate at Pearson $r=0.72$ and agree on the three-way label for 80.5\% of comments, so AFINN broadly supports the VADER pattern while VADER remains the reported method for the reasons above.
+
+\input{tables/sentiment_method_comparison.tex}
+
+\subsection{Sentiment: results}
+
+The overall tone is mildly positive but contested: the mean VADER compound is only $+0.034$, and \cref{fig:sent-overall} shows a large neutral mass with substantial positive and negative wings rather than a one-sided reaction, which is what one expects from a genuine controversy. \Cref{fig:sent-time} tracks the sentiment shares over time: on every day the positive share exceeds the negative one, and the two come closest on match day (3~July, 36\% positive vs.\ 34\% negative), which is also the least positive day (mean compound $+0.012$). The controversy therefore narrowed the positive--negative gap on the day itself but did not reverse it into a net-negative reaction.
+
+The subreddit breakdown (\cref{fig:sent-sub}, \cref{tab:sentiment_by_subreddit}) is where camps differ emotionally. \texttt{r/worldcup} is the most positive (mean $+0.067$, 41\% positive), \texttt{r/football} also positive ($+0.040$, 41\% positive), \texttt{r/soccer} near-neutral ($+0.012$), and the team-leaning, English-filtered \texttt{r/croatia} the least positive (mean $+0.005$, 38\% negative versus 31\% positive). The direction is consistent with the hypothesis that the aggrieved side is more negative, but the \texttt{r/croatia} sample is only 142 comments, so this is offered cautiously as a small comparison point rather than a strong claim.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{sentiment_overall.png}
+    \caption{Overall VADER compound distribution.}
+    \label{fig:sent-overall}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{sentiment_vader_vs_afinn.png}
+    \caption{VADER vs.\ AFINN agreement.}
+    \label{fig:sent-afinn}
+  \end{subfigure}
+  \caption{Left: the tone is centred near neutral with clear positive and negative wings. Right: AFINN correlates with VADER ($r=0.72$), supporting the main method.}
+  \label{fig:sent-global}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{sentiment_by_subreddit.png}
+    \caption{Sentiment by subreddit.}
+    \label{fig:sent-sub}
+  \end{subfigure}\hfill
+  \begin{subfigure}[b]{0.48\linewidth}
+    \includegraphics[width=\linewidth]{sentiment_over_time.png}
+    \caption{Sentiment over time.}
+    \label{fig:sent-time}
+  \end{subfigure}
+  \caption{Sentiment views. The Croatia-leaning subreddit is the least positive of the four; over time the positive and negative shares stay close, i.e.\ the audience stays divided rather than uniformly negative.}
+  \label{fig:sent-groups}
+\end{figure}
+
+\input{tables/sentiment_by_subreddit.tex}
+
+\subsection{Entities: what the discussion is about}
+
+Entities were extracted in two complementary ways (lecture 11 on NER, Lab~6): regular expressions for project-specific terms that generic models miss (team names, VAR, FIFA, referee, offside, the incident players), plus spaCy NER for people, organisations, places, nationalities and events. Each comment contributes a term at most once, so the counts are ``comments mentioning the entity''.
+
+\Cref{fig:ent-top} and \cref{tab:top_entities} give the ranking. The teams dominate (Croatia in 2{,}284 comments, Portugal in 2{,}278), followed by a mix of incident vocabulary (Offside, Referee, VAR) and star players (Ronaldo, Modri\'c). The decisive finding is in \cref{fig:ent-avg}: almost every top entity is discussed in net-positive comments, but \textbf{VAR is the only top entity with a net-negative average sentiment ($-0.035$)} and the referee is essentially neutral/contested ($+0.005$), whereas teams and players are clearly positive (Portugal $+0.13$, Spain $+0.15$, Modri\'c $+0.14$). In other words, the negativity of the controversy is concentrated on the \emph{officiating technology and the referee}, not on the players or teams, exactly the ``what dominates negative discussion'' question the entity analysis is meant to answer.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{entities_top_by_sentiment.png}
+  \caption{Most-mentioned entities, each bar split by the sentiment of the comments that mention it. Teams and the incident vocabulary lead the ranking.}
+  \label{fig:ent-top}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{entities_avg_sentiment.png}
+  \caption{Average VADER compound per top entity. Players and teams skew positive (green); the officiating terms VAR and the referee are the coldest, with VAR the only net-negative top entity.}
+  \label{fig:ent-avg}
+\end{figure}
+
+\input{tables/top_entities.tex}
+
+\section{Integrated Analysis and Discussion}
+\label{sec:discussion}
+
+Joining the two views answers the research question. Structurally, the discussion \emph{does} split into camps: 30 Louvain communities at modularity $0.73$, and a strong $+0.68$ subreddit homophily that keeps replies inside communities. Emotionally, those camps differ in the expected direction, the Croatia-leaning space being the least positive, though the small filtered sample tempers the claim. In terms of content, the camps talk about the same headline entities (both teams, the referee, VAR) but the \emph{valence} attaches to the officiating: VAR and the referee are the lightning rods of the negative discussion, while players and teams are discussed warmly.
+
+This difference is visible not only across subreddits but across the detected communities themselves. \Cref{fig:sent-comm} breaks sentiment down by Louvain community: communities vary in tone---for example community~10 (about 1{,}700 comments) leans negative at mean $-0.025$ while community~1 leans positive at $+0.08$---so sentiment varies with community, even though the largest community sits close to neutral.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{sentiment_by_community.png}
+  \caption{VADER sentiment shares for the largest Louvain communities. Different structural communities carry visibly different emotional tones, linking the network and content views.}
+  \label{fig:sent-comm}
+\end{figure}
+
+The three views reinforce one another and match the course framing: the network tells us \emph{who} interacts with whom (hubs, bridge accounts such as \texttt{matchpal-live}, and 30 communities), sentiment tells us \emph{how} they talk (mildly positive overall, most negative on the Croatia side and around VAR), and entity analysis tells us \emph{what} they talk about (a shared cast of teams and players, with negativity localised on the officiating). Methodologically, the agreement between VADER and AFINN ($r=0.72$, 80.5\% label agreement) gives some confidence that the sentiment signal is not an artefact of a single lexicon.
+
+\section{Limitations}
+\label{sec:limits}
+
+Several limitations follow directly from what the code does and should temper the conclusions. The \texttt{r/croatia} sample is small (142 English comments) and English-only, so the team-side sentiment comparison is indicative, not conclusive. Betweenness is an approximation ($k=500$ pivots), adequate for ranking bridges but not for exact values. The spaCy NER is not normalised, so near-duplicate surface forms appear as separate entities (e.g.\ ``Croatia''/``Croatian'', ``Portugal''/``Portuguese'', ``ref''/``Referee''); this fragments long-tail counts but does not affect the leading terms or the VAR/referee finding. The relevance filter is a regular expression, which can both miss relevant posts and over-match, and some comment trees can fail to download after repeated retries and are then skipped, a completeness caveat. Finally, this is a single observational event: the patterns describe this controversy, not football discussion in general.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Modelling the Portugal--Croatia disallowed-goal discussion as both a reply network and a body of text shows that Reddit users did form separate discussion camps around the controversy: the reply graph is highly modular and strongly homophilous by subreddit, the camps differ in sentiment with the team-leaning space the least positive, and the negativity of the event is concentrated on the officiating (VAR and the referee) rather than on the teams or players. The study reproduces, on real collected data, the full course pipeline, from web scraping and graph construction through centrality, community detection and assortativity, to lexicon sentiment and named-entity recognition, and shows how the structural and textual views combine into a single coherent account of an online controversy.
+
+\end{document}

@@ -1,0 +1,9 @@
+{
+  "purpose": "AFINN is used only as a superficial cross-check against VADER. VADER remains the main method because it is better suited to short informal social-media text.",
+  "comments": 16188,
+  "vader_avg_compound": 0.034456121818631086,
+  "afinn_avg_score": 0.015134667655053126,
+  "vader_afinn_pearson_correlation": 0.7150989256727035,
+  "same_positive_neutral_negative_label_share": 0.8054731900172968,
+  "interpretation_hint": "If the correlation is positive and the broad labels often agree, report that AFINN broadly supports the VADER pattern. Prefer VADER for final discussion because it handles social-media cues better."
+}

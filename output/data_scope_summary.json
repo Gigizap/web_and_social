@@ -1,0 +1,18 @@
+{
+  "excluded_subreddits": [
+    "portugal",
+    "portugalcaralho"
+  ],
+  "croatia_policy": "r/croatia is retained only as an English-filtered small comparison point. If Croatia comments contain a lang field, analysis_pipeline.py keeps only lang=english.",
+  "croatia_language_filter": {
+    "subreddit": "croatia",
+    "method": "lingua two-language detector: English vs Croatian; same thresholds as language analysis/comments_language_split.py",
+    "native_conf_threshold": 0.6,
+    "min_chars_for_lang": 12,
+    "total_before_language_filter": 597,
+    "kept_english": 142,
+    "discarded_total": 455,
+    "discarded_native": 399,
+    "discarded_unknown_or_short": 56
+  }
+}

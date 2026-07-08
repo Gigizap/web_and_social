@@ -1,0 +1,56 @@
+{
+  "subreddits": [
+    {
+      "subreddit": "portugal",
+      "total_gathered": 43,
+      "by_language": {
+        "native": 33,
+        "english": 6,
+        "unknown": 4
+      },
+      "by_phase_language": {
+        "before": {
+          "native": 2,
+          "english": 4,
+          "unknown": 1
+        },
+        "match_day": {
+          "native": 29,
+          "english": 2,
+          "unknown": 1
+        },
+        "after": {
+          "native": 2,
+          "unknown": 2
+        }
+      },
+      "kept_english": 6
+    },
+    {
+      "subreddit": "croatia",
+      "total_gathered": 671,
+      "by_language": {
+        "english": 152,
+        "native": 462,
+        "unknown": 57
+      },
+      "by_phase_language": {
+        "before": {
+          "english": 9,
+          "native": 24
+        },
+        "after": {
+          "english": 32,
+          "native": 85,
+          "unknown": 3
+        },
+        "match_day": {
+          "unknown": 54,
+          "native": 353,
+          "english": 111
+        }
+      },
+      "kept_english": 152
+    }
+  ]
+}
