@@ -1,4 +1,4 @@
-# Portugal–Croatia Disallowed-Goal — Reddit Analysis
+# Portugal vs Croatia Offside goal, Reddit Analysis
 
 Reply-network + sentiment/entity analysis of the 2026 World Cup Portugal–Croatia
 controversy. Full write-up in `final_report.tex`.
